@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>MOK</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MOK">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, private, premium. IDEA: a black instrument that briefs you once, then gets out of the way.
+   PICTURE: full-screen briefing of one subject per slide; white type and white-line data on graphite.
+   COLOUR/TYPE: true black, graphite surfaces, silver highlights; SF Pro on Apple, Inter elsewhere. Colour only for up/down/urgent, always with an arrow or word.
+   LAYOUT: phone = bottom tab bar; desktop = side rail + wider two-column home. */
+:root{color-scheme:dark;--bg:#000;--s1:#0c0c0d;--s2:#141416;--s3:#1c1c1f;--s4:#26262a;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+--t1:#fff;--t2:#a7a7ad;--t3:#8c8c92;--up:#3ccf86;--down:#ff6f61;--warn:#ffb648;
+--surf:linear-gradient(180deg,#1a1a1d 0%,#111113 100%);--metal:linear-gradient(180deg,#ffffff 0%,#d6d6db 100%);
+--r:24px;--r2:16px;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right);
+--ease:cubic-bezier(.2,.8,.2,1);--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Inter",system-ui,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t1);font:400 1.0625rem/1.5 var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:12px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{display:inline-flex;width:1.375rem;height:1.375rem;flex:none}.ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr)}
+#nav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px max(8px,var(--sar)) calc(8px + var(--sab)) max(8px,var(--sal));
+ background:rgba(10,10,11,.82);backdrop-filter:saturate(1.4) blur(22px);-webkit-backdrop-filter:saturate(1.4) blur(22px);border-top:1px solid var(--line)}
+#nav .brand,#nav .foot{display:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center;color:var(--t3);font-size:.6875rem;font-weight:500;letter-spacing:.01em;border-radius:14px;transition:color .2s}
+.tab[aria-current=page]{color:var(--t1)}
+.tab[aria-current=page] .ico{filter:drop-shadow(0 0 10px rgba(255,255,255,.18))}
+main{padding:calc(14px + var(--sat)) max(18px,var(--sar)) calc(110px + var(--sab)) max(18px,var(--sal));max-width:760px;width:100%;margin:0 auto;outline:none}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-bottom:6px}
+.topbar .eyebrow{font-size:.8125rem;color:var(--t2);font-weight:500}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;background:var(--s2);border:1px solid var(--line);color:var(--t1);transition:background .2s}
+.iconbtn:hover{background:var(--s3)}
+h1.title{font-size:clamp(2rem,6vw,2.5rem);line-height:1.06;font-weight:700;letter-spacing:-.03em;margin:4px 0 18px}
+@media (min-width:960px){
+ #app{grid-template-columns:248px minmax(0,1fr)}
+ #nav{position:sticky;top:0;height:100dvh;flex-direction:column;justify-content:flex-start;gap:4px;padding:28px 16px;border-top:0;border-right:1px solid var(--line);background:#050506}
+ #nav .brand{display:block;font-weight:700;letter-spacing:.32em;font-size:.9375rem;padding:6px 14px 26px;color:var(--t1)}
+ #nav .foot{display:block;margin-top:auto;padding:14px;font-size:.75rem;color:var(--t3);line-height:1.4}
+ .tab{flex:none;flex-direction:row;justify-content:flex-start;gap:14px;font-size:.9375rem;padding:0 14px;min-height:46px}
+ .tab:hover{color:var(--t1);background:var(--s1)}
+ .tab[aria-current=page]{background:var(--s2);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+ main{padding:34px 44px 60px;max-width:1040px;margin:0}
+}
+.view{animation:vin .32s var(--ease)}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+<div id="app">
+ <nav id="nav" aria-label="Sections">
+  <span class="brand" aria-hidden="true">MOK</span>
+  <span id="tabs" style="display:contents"></span>
+  <span class="foot" id="navfoot"></span>
+ </nav>
+ <main id="main" tabindex="-1"></main><p id="announce" class="sr" aria-live="polite"></p>
+</div>
+
+<style>
+.card{background:var(--surf);border-radius:var(--r);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 34px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.04);padding:18px}
+.card+.card{margin-top:12px}
+.grid{display:grid;gap:12px}.grid .card+.card{margin-top:0}
+@media (min-width:960px){.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .wide{grid-column:1/-1}}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;width:100%;text-align:left}
+.chead h2{font-size:.8125rem;font-weight:600;color:var(--t2);margin:0;letter-spacing:.02em}
+.chead .go{display:inline-flex;align-items:center;gap:2px;font-size:.8125rem;color:var(--t3)}
+button.card{display:block;width:100%;text-align:left;color:inherit;transition:transform .18s var(--ease),background .2s}
+button.card:active{transform:scale(.985)}
+.muted{color:var(--t2)}.faint{color:var(--t3)}
+.small{font-size:.8125rem}.tiny{font-size:.75rem}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.list>*+*{border-top:1px solid var(--line)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;font-size:.75rem;font-weight:600;background:var(--s3);color:var(--t2);border:1px solid var(--line);white-space:nowrap}
+.pill.urgent{color:#1a0a08;background:var(--down);border-color:transparent}
+.pill.warn{color:var(--warn);border-color:rgba(255,182,72,.35);background:rgba(255,182,72,.08)}
+.chg{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:.875rem}
+.chg.up{color:var(--up)}.chg.down{color:var(--down)}.chg.flat{color:var(--t2)}
+.big{font-size:clamp(2rem,7vw,2.75rem);font-weight:600;letter-spacing:-.035em;line-height:1.05}
+.notice{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r2);background:var(--s1);border:1px solid var(--line);color:var(--t2);font-size:.875rem;margin-bottom:12px}
+.notice .ico{color:var(--warn)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:99px;background:var(--metal);color:#000;font-weight:600;font-size:1rem;box-shadow:0 10px 30px rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.15);transition:transform .18s var(--ease)}
+.cta:active{transform:scale(.97)}
+.ghost{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;background:var(--s2);border:1px solid var(--line);color:var(--t1);font-weight:500;font-size:.9375rem}
+.ghost:hover{background:var(--s3)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:var(--s1);color:var(--t2);font-size:.875rem;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.chip .n{font-variant-numeric:tabular-nums;opacity:.7}
+.seg{display:inline-flex;padding:4px;border-radius:99px;background:var(--s2);border:1px solid var(--line);margin-bottom:16px}
+.seg button{min-height:38px;padding:0 22px;border-radius:99px;color:var(--t2);font-weight:500;font-size:.9375rem;transition:background .2s,color .2s}
+.seg button[aria-selected=true]{background:var(--metal);color:#000}
+.item{width:100%;text-align:left;display:block;padding:14px 2px;color:inherit}
+.item .head{display:flex;gap:12px;align-items:flex-start}
+.item .t{font-weight:600;font-size:1rem;line-height:1.35}
+.item .s{color:var(--t2);font-size:.9375rem;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item[aria-expanded=true] .s{-webkit-line-clamp:unset;display:block}
+.item .chev{margin-left:auto;color:var(--t3);transition:transform .25s var(--ease)}
+.item[aria-expanded=true] .chev{transform:rotate(180deg)}
+.more{padding:0 2px 14px 2px;color:var(--t2);font-size:.9375rem}
+.more dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:8px 0 0}.more dt{color:var(--t3)}.more dd{margin:0;color:var(--t1)}
+.more a{color:#fff;text-underline-offset:3px}
+.mark{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--s3);border:1px solid var(--line);color:var(--t2)}
+.mark.urgent{color:var(--down);border-color:rgba(255,111,97,.35)}
+.mark.important{color:#fff}
+.mark.suspicious{color:var(--warn);border-color:rgba(255,182,72,.35)}
+.empty{text-align:center;padding:38px 16px;color:var(--t2)}
+.empty .ico{width:2.25rem;height:2.25rem;color:var(--t3);margin-bottom:10px}
+.empty b{display:block;color:var(--t1);font-size:1.0625rem;font-weight:600;margin-bottom:4px}
+.fail{display:flex;gap:10px;align-items:flex-start;color:var(--t2);font-size:.9375rem}
+.fail .ico{color:var(--down)}
+.src{margin-top:14px;font-size:.75rem;color:var(--t3);line-height:1.5}
+.skel{height:86px;border-radius:var(--r);background:linear-gradient(90deg,#0f0f11,#18181b,#0f0f11);background-size:200% 100%;animation:sh 1.4s linear infinite}.skel+.skel{margin-top:12px}
+@keyframes sh{to{background-position:-200% 0}}
+.spark{display:block;width:100%;height:64px;margin-top:10px}
+.quote{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;padding:13px 2px;width:100%;text-align:left;color:inherit}
+.quote .nm{font-weight:600}.quote .v{font-weight:600;font-size:1.0625rem;text-align:right}
+.quote .m{color:var(--t3);font-size:.8125rem}.quote .c{text-align:right}
+.tl{position:relative;padding-left:22px}
+.tl::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:1px;background:var(--line2)}
+.tl .ev{position:relative}
+.tl .ev::before{content:"";position:absolute;left:-21px;top:22px;width:9px;height:9px;border-radius:50%;background:#000;border:1.5px solid var(--t2)}
+.tl .ev.now::before{background:#fff;border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+.allday{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.allday span{padding:7px 12px;border-radius:12px;background:var(--s2);border:1px dashed var(--line2);font-size:.875rem;color:var(--t1)}
+.dayh{font-size:.8125rem;font-weight:600;color:var(--t2);margin:22px 0 4px;letter-spacing:.02em}
+.hero{padding:6px 18px 10px}
+.heroBtn{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;width:100%;text-align:left;padding:16px 0 12px;color:inherit}
+.heroBtn .mark{grid-row:1/4;width:44px;height:44px;border-radius:14px}.heroBtn .mark .ico{width:1.5rem;height:1.5rem}
+.hk{font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.ht{font-size:clamp(1.35rem,5vw,1.75rem);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.hs{color:var(--t2);font-size:.9375rem}
+.glance{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 2px;color:inherit}
+.gi{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--s3);border:1px solid var(--line);color:var(--t1)}
+.gl{display:flex;flex-direction:column;flex:1;min-width:0}.gv{font-weight:600;font-size:1.0625rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mockbar{position:sticky;top:0;z-index:30;margin:0 0 12px;padding:8px 14px;border-radius:12px;background:#fff;color:#000;font-weight:700;font-size:.8125rem;text-align:center}
+</style>
+
+<style>
+#lock{position:fixed;inset:0;z-index:80;background:radial-gradient(100% 70% at 50% 0%,#151517 0%,#000 65%);display:grid;place-items:center;padding:max(24px,var(--sat)) 24px max(24px,var(--sab))}
+#lock[hidden]{display:none}
+.lk{width:100%;max-width:360px;text-align:center}
+.lk svg{width:88px;height:88px;border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.6)}
+.lk h1{font-size:1.75rem;letter-spacing:.32em;font-weight:700;margin:22px 0 6px}
+.lk input{text-align:center;letter-spacing:.18em;text-transform:uppercase;font-size:1.125rem}
+</style>
+<section id="lock" hidden aria-labelledby="lk-h"><form class="lk" id="lk-form" autocomplete="off">
+ <svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="lkbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2a2d"/><stop offset=".55" stop-color="#161618"/><stop offset="1" stop-color="#0b0b0c"/></linearGradient><linearGradient id="lkm" x1=".15" y1=".1" x2=".9" y2=".95"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#e2e2e6"/><stop offset="1" stop-color="#9a9aa0"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#lkbg)"/><path d="M312 708V330l200 200 200-200v378" fill="none" stroke="url(#lkm)" stroke-width="62" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <h1 id="lk-h">MOK</h1>
+ <p class="muted" style="margin:0 0 22px">Enter your passcode to unlock this device. You only need to do this once.</p>
+ <label class="sr" for="lk-code">Passcode</label>
+ <input class="f" id="lk-code" name="passcode" type="password" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+ <div style="margin-top:16px"><button class="cta" id="lk-go" type="submit" style="width:100%">Unlock</button></div>
+ <p class="msg" id="lk-msg" role="status"></p>
+</form></section>
+
+<style>
+#brief{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 80% at 50% 0%,#141416 0%,#000 62%);display:flex;flex-direction:column;color:var(--t1)}
+#brief[hidden]{display:none}
+.bbar{display:flex;gap:5px;padding:calc(12px + var(--sat)) max(18px,var(--sar)) 0 max(18px,var(--sal))}
+.seg-p{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+.seg-p i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+.bctl{display:flex;align-items:center;gap:8px;padding:10px max(14px,var(--sar)) 0 max(14px,var(--sal))}
+.bctl .lbl{font-size:.75rem;font-weight:600;letter-spacing:.28em;color:var(--t2);margin-right:auto;padding-left:6px}
+.bctl .ghost{min-height:40px;padding:0 14px;font-size:.875rem}
+.bctl .iconbtn{width:40px;height:40px}
+#track{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;display:flex;flex-direction:column;padding:26px max(24px,var(--sar)) 24px max(24px,var(--sal))}
+.sin{width:100%;max-width:560px;margin:auto;padding:12px 0 24px}
+.slide .k{font-size:.8125rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--t3);margin-bottom:12px}
+.slide h2{font-size:clamp(2rem,8vw,3rem);line-height:1.04;font-weight:700;letter-spacing:-.035em;margin:0 0 22px}
+.rise>*{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.slide.on .rise>*{opacity:1;transform:none}
+.slide.on .rise>*:nth-child(2){transition-delay:.08s}.slide.on .rise>*:nth-child(3){transition-delay:.16s}.slide.on .rise>*:nth-child(4){transition-delay:.24s}.slide.on .rise>*:nth-child(5){transition-delay:.32s}.slide.on .rise>*:nth-child(n+6){transition-delay:.4s}
+@media (prefers-reduced-motion:reduce){.rise>*{opacity:1;transform:none}.word,.slide.on .word{transition:none!important;letter-spacing:.42em}}
+.hello{font-size:clamp(2.75rem,12vw,4.75rem);font-weight:300;letter-spacing:-.045em;line-height:1}
+.hello b{display:block;font-weight:700}
+.word{font-weight:700;letter-spacing:.9em;font-size:.875rem;color:var(--t2);transition:letter-spacing 1.6s var(--ease)!important}
+.slide.on .word{letter-spacing:.42em}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.stat{padding:14px 10px;border-radius:18px;background:var(--surf);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);text-align:center}
+.stat b{display:block;font-size:1.75rem;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.stat span{font-size:.6875rem;color:var(--t2);font-weight:500}
+.stat.hot b{color:var(--down)}
+.bnav{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 16px calc(16px + var(--sab))}
+.bnav .hint{font-size:.75rem;color:var(--t3);min-width:120px;text-align:center}
+@media (min-width:960px){.slide{padding-inline:80px}.sin{max-width:720px}.slide h2{font-size:3.25rem}}
+.slide{scrollbar-width:thin;scrollbar-color:#2a2a2e transparent}
+.slide .item .s{-webkit-line-clamp:1}.slide article .muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.slide .item{padding:11px 2px}.slide .stat{padding:11px 8px}.slide .stat b{font-size:1.5rem}.slide h2{margin-bottom:18px}
+@media (max-height:740px){.slide h2{font-size:clamp(1.75rem,7vw,2.4rem)}.sin{padding:4px 0 12px}}
+</style>
+<section id="brief" hidden role="dialog" aria-modal="true" aria-label="Today's briefing">
+ <div class="bbar" id="bbar" aria-hidden="true"></div>
+ <div class="bctl">
+  <span class="lbl" aria-hidden="true">MOK</span>
+  <button class="iconbtn" id="b-say" type="button" aria-pressed="false" aria-label="Read aloud" hidden></button>
+  <button class="iconbtn" id="b-play" type="button" aria-label="Pause"></button>
+  <button class="ghost" id="b-skip" type="button">Skip</button>
+ </div>
+ <div id="track" aria-roledescription="carousel" tabindex="0"></div>
+ <div class="bnav">
+  <button class="iconbtn" id="b-prev" type="button" aria-label="Previous slide"></button>
+  <span class="hint" id="b-pos" aria-live="polite"></span>
+  <button class="iconbtn" id="b-next" type="button" aria-label="Next slide"></button>
+ </div>
+</section>
+
+<style>
+dialog#sheet{margin:0;padding:0;border:0;max-width:none;max-height:none;width:100%;height:100%;background:#000;color:var(--t1)}
+dialog#sheet::backdrop{background:rgba(0,0,0,.7)}
+.shin{max-width:640px;margin:0 auto;padding:calc(12px + var(--sat)) max(18px,var(--sar)) calc(40px + var(--sab)) max(18px,var(--sal))}
+@media (min-width:760px){dialog#sheet{width:min(680px,92vw);height:min(860px,90dvh);margin:auto;border-radius:28px;border:1px solid var(--line2)}.shin{padding-top:20px}}
+.grp{margin-top:22px}.grp>h3{font-size:.8125rem;color:var(--t2);font-weight:600;margin:0 0 8px 4px;letter-spacing:.02em}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px;font-size:.9375rem}
+label.f{display:block;font-size:.8125rem;color:var(--t2);margin:12px 0 6px}
+input.f,textarea.f{width:100%;font-size:1rem;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--s1);color:var(--t1)}
+textarea.f{min-height:140px;font:13px/1.45 ui-monospace,Consolas,monospace}
+table.g{width:100%;border-collapse:collapse;font-size:.8125rem}table.g td{padding:9px 4px;border-top:1px solid var(--line);vertical-align:top}table.g td:first-child{white-space:nowrap;font-weight:600}
+.msg{font-size:.875rem;color:var(--t2);min-height:1.4em;margin-top:8px}
+</style>
+<dialog id="sheet" aria-labelledby="sh-h"><div class="shin" id="shin"></div></dialog>
+
+<script>
+{
+/* ---------- constants & helpers ---------- */
+const TZ="Europe/London";
+const PROGRESS={updated:"2026-12-06 23:00 London",note:"MOK is live: briefings at 05:10 (day shifts and days off) and 16:10 (before nights). G1 is an accepted gap by your decision.",gates:[
+["G1 Read-only","accepted gap","Your decision (6 Dec, 22:57): Gmail and Calendar write tools stay on. Protection is the run instructions, which forbid any change. Runs use tools without asking."],
+["G2 Manual run","part passed","Test run 22:06: record written and read back with the right schema and run_key. Dashboard display still needs your confirmation."],
+["G3 Duplicate guard","not tested","Ask for a second run today."],["G4 Failure handling","not tested","Needs Gmail disconnected for one run."],
+["G5 Timezone","part passed","(a) Schedule is set in Europe/London time (05:10 and 16:10), so it follows the clock changes. (b) checked by calendar reasoning. (c) not tested until after 28 Mar 2027."],
+["G6 Cross-device","not tested","Open on iPhone and Windows."],["G7 Scheduled run","part passed","22:53 test run read and wrote storage unattended. Daily task created; first real briefing due Mon 7 Dec 05:10."],["G8 Saved data only","not tested","Page uses its own storage only; no connectors, no Claude calls."]]};
+const DEF={name:"Jude",schedule_time_london:"07:00",indices:["FTSE 100","FTSE 250","S&P 500","Nasdaq Composite","Euro Stoxx 50","Nikkei 225"],watchlist_equities:[],watchlist_crypto:["BTC","ETH"],news_domains:["bbc.co.uk","theguardian.com","reuters.com","ft.com","gov.uk","bankofengland.co.uk"]};
+const SECS=[["email","Mail"],["calendar","Calendar"],["news","News"],["markets","Markets"],["crypto","Crypto"],["fx","FX"]];
+const I={home:'<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="m4.5 7.5 7.5 5.5 7.5-5.5"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',markets:'<path d="M3 17.5l5.5-5.5 4 3.5L21 7"/><path d="M15.5 7H21v5.5"/>',news:'<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+play:'<path d="M8 5.5v13l10.5-6.5z"/>',pause:'<path d="M9 5.5v13M15 5.5v13"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="m6 9 6 6 6-6"/>',go:'<path d="M9.5 6l6 6-6 6"/>',
+speak:'<path d="M4 9.5v5h3.5L13 19V5L7.5 9.5z"/><path d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',replay:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>',alert:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.01"/>',shield:'<path d="M12 3 4.5 6v6c0 4.6 3.2 7.9 7.5 9 4.3-1.1 7.5-4.4 7.5-9V6z"/><path d="M12 8.5v4.5M12 16v.01"/>',
+dot:'<circle cx="12" cy="12" r="3.5"/>',flag:'<path d="M5 21V4.5M5 4.5h11l-2 4 2 4H5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',refresh:'<path d="M20 11.5a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5v7h-7"/>',coin:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 8h4a2 2 0 0 1 0 4h-4h4.5a2 2 0 0 1 0 4h-4.5zM11 6.5V8M11 16v1.5"/>',ext:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
+const ic=n=>{const s=document.createElement("span");s.className="ico";s.setAttribute("aria-hidden","true");s.innerHTML='<svg viewBox="0 0 24 24">'+(I[n]||"")+"</svg>";return s};
+const BIDI=/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]/g;const clean=v=>String(v).replace(BIDI,"");
+const h=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const[x,v]of Object.entries(a)){if(v==null||v===false)continue;if(x==="class")e.className=v;else if(x==="text")e.textContent=clean(v);else if(x.startsWith("on"))e.addEventListener(x.slice(2),v);else e.setAttribute(x,v===true?"":v)}for(const c of k.flat(9)){if(c==null||c===false||c==="")continue;e.append(c instanceof Node?c:document.createTextNode(clean(c)))}return e};
+const $=id=>document.getElementById(id);
+const vd=s=>{if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s))return null;const d=new Date(s);return isNaN(d)?null:d};
+const fmt=(d,o)=>new Intl.DateTimeFormat("en-GB",{timeZone:TZ,...o}).format(d);
+const ldate=d=>new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+const lhour=d=>+fmt(d,{hour:"2-digit",hourCycle:"h23"});
+const hm=s=>{const d=vd(s);return d?fmt(d,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}):"time unknown"};
+const when=s=>{const d=vd(s);if(!d)return"time unknown";const t=fmt(d,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"});const k=ldate(d),n=new Date(),today=ldate(n),yest=ldate(new Date(n-864e5)),tom=ldate(new Date(+n+864e5));return k===today?"Today "+t:k===yest?"Yesterday "+t:k===tom?"Tomorrow "+t:fmt(d,{weekday:"short",day:"numeric",month:"short"})+" "+t};
+const dayLabel=k=>{const n=new Date();if(k===ldate(n))return"Today";if(k===ldate(new Date(+n+864e5)))return"Tomorrow";return fmt(new Date(k+"T12:00:00Z"),{weekday:"long",day:"numeric",month:"long"})};
+const greet=()=>{const hr=lhour(new Date());return hr<5?"Good evening":hr<12?"Good morning":hr<18?"Good afternoon":"Good evening"};
+const scrub=s=>String(s??"").replace(/((?:code|otp|passcode|pin|verification)[^0-9]{0,24})\d[\d\s-]{2,9}\d/gi,"$1[code removed]");
+const safeUrl=u=>typeof u==="string"&&/^https:\/\//.test(u)?u:null;
+const nf=(v,dp=2)=>typeof v==="number"&&isFinite(v)?v.toLocaleString("en-GB",{minimumFractionDigits:dp,maximumFractionDigits:dp}):null;
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- state ---------- */
+let db=null,real=null,rec=null,settings=null,mock=false,loading=true,loadErr=null;
+const st={tab:"home",mk:"stocks",mail:"all",news:"all",open:new Set(),scroll:{}};
+
+/* ---------- derived data ---------- */
+const S=k=>rec?.sections?.[k]||null;
+const emails=()=>(S("email")?.items||[]).map((e,i)=>({...e,_id:"m"+i,cls:e.importance==="urgent"?"critical":e.importance==="important"?"important":e.importance==="suspicious"?"suspicious":"general"}));
+const RANK={critical:0,suspicious:1,important:2,general:3};
+const byRank=a=>[...a].sort((x,y)=>(RANK[x.cls]-RANK[y.cls])||((y.action_required?1:0)-(x.action_required?1:0))||((vd(y.received_london)||0)-(vd(x.received_london)||0)));
+function events(){const n=new Date(),tk=ldate(n);const out=(S("calendar")?.items||[]).map((e,i)=>{const s=vd(e.start_london),en=vd(e.end_london);return{...e,_id:"c"+i,s,en,day:s?ldate(s):""}}).filter(e=>e.s);
+ const timed=out.filter(e=>!e.all_day&&e.en);for(const a of timed){a._c=new Set(a.conflict_with||[]);for(const b of timed)if(a!==b&&a.s<b.en&&b.s<a.en)a._c.add(b.title)}
+ for(const e of out){if(e.all_day){const last=e.en?ldate(new Date(+e.en-1)):e.day;e.today=e.day<=tk&&last>=tk}else e.today=e.day===tk||(e.s<=n&&!!e.en&&e.en>n)}
+ return out.sort((a,b)=>a.s-b.s)}
+function nextEvent(ev){const n=new Date();return ev.find(e=>!e.all_day&&e.s<=n&&e.en&&e.en>n)||ev.find(e=>!e.all_day&&e.s>n)||null}
+const isUnavail=(q)=>q.price_kind==="unavailable"||q.price==null||!vd(q.price_time)||(rec&&vd(rec.generated_at_utc)&&vd(q.price_time)>vd(rec.generated_at_utc));
+const EXCH={UKX:"LSE",MCX:"LSE",SPX:"NY",COMP:"NY",NDX:"NY",DJI:"NY",SX5E:"EU",DAX:"EU",N225:"TSE"};
+const HOURS={LSE:["Europe/London",480,990,"London"],NY:["America/New_York",570,960,"New York"],EU:["Europe/Berlin",540,1050,"Europe"],TSE:["Asia/Tokyo",540,930,"Tokyo"]};
+function exOf(sym){if(!sym)return null;const p=String(sym).split(":")[0].toUpperCase();return EXCH[String(sym).toUpperCase()]||(p==="LSE"?"LSE":["NYSE","NASDAQ"].includes(p)?"NY":["XETRA","EPA","AMS"].includes(p)?"EU":p==="TYO"?"TSE":null)}
+const HOL={LSE:["2026-12-25","2026-12-28","2027-01-01","2027-03-26","2027-03-29","2027-05-03","2027-05-31","2027-08-30","2027-12-27","2027-12-28"],NY:["2026-12-25","2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24"]};
+const exHoliday=x=>{const H=HOURS[x];if(!H||!HOL[x])return false;return HOL[x].includes(new Intl.DateTimeFormat("en-CA",{timeZone:H[0],year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()))};
+function exOpen(x){const H=HOURS[x];if(!H)return null;if(exHoliday(x))return false;const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:H[0],weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(o=>[o.type,o.value]));const m=+p.hour*60+ +p.minute;return!["Sat","Sun"].includes(p.weekday)&&m>=H[1]&&m<H[2]}
+const quotes=k=>(S(k)?.quotes||[]);
+const closeDay=q=>{const d=vd(q.price_time);if(!d||q.price_kind!=="close")return"";return ldate(d)===ldate(new Date())?"Today":fmt(d,{weekday:"long"})};
+const newsItems=()=>(S("news")?.items||[]).map((n,i)=>({...n,_id:"n"+i}));
+const CAT={uk:"UK",world:"World",tech:"Technology",ai:"AI",business:"Business",economy:"Economics",finance:"Finance",markets:"Markets",crypto:"Crypto"};
+const isCrypto=n=>n.category==="crypto"||/bitcoin|ether|crypto|btc|eth\b/i.test(n.headline||"");
+const isMarket=n=>["business","economy","finance","markets"].includes(n.category)||/ftse|stocks|shares|index|markets|bank of england|interest rate/i.test(n.headline||"");
+
+/* ---------- small components ---------- */
+function chg(v,suffix=""){if(typeof v!=="number"||!isFinite(v))return null;const d=v>0?"up":v<0?"down":"flat";return h("span",{class:"chg "+d},h("span",{"aria-hidden":"true",text:v>0?"▲":v<0?"▼":"•"}),h("span",{class:"sr",text:v>0?"up ":v<0?"down ":"unchanged "}),h("span",{class:"num",text:nf(Math.abs(v))+"%"+suffix}))}
+function priceText(q){if(isUnavail(q))return"Unavailable";if(q.currency==="GBp")return nf(q.price,1)+"p";if(q.currency==="pts"||!q.currency)return nf(q.price);const sym={USD:"$",GBP:"£",EUR:"€"}[q.currency];return sym?sym+nf(q.price):nf(q.price)+" "+q.currency}
+function spark(hist){if(!Array.isArray(hist)||hist.length<5)return null;const v=hist.map(p=>typeof p==="number"?p:p?.v).filter(x=>typeof x==="number"&&isFinite(x));if(v.length<5)return null;
+ const W=300,H=64,mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1;const pts=v.map((y,i)=>[i/(v.length-1)*W,H-6-(y-mn)/r*(H-12)]);const d="M"+pts.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L");
+ const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.setAttribute("preserveAspectRatio","none");s.setAttribute("class","spark");s.setAttribute("role","img");s.setAttribute("aria-label",`Price history, ${v.length} points, low ${nf(mn)}, high ${nf(mx)}`);
+ s.innerHTML=`<defs><linearGradient id="g${v.length}${Math.round(mn)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W} ${H} L0 ${H}Z" fill="url(#g${v.length}${Math.round(mn)})"/><path d="${d}" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="3.5" fill="#000" stroke="#fff" stroke-width="1.6"/>`;return s}
+function failBox(x,what){if(!x)return h("div",{class:"fail"},ic("alert"),h("span",null,what+" isn’t in this briefing."));if(x.status==="failed")return h("div",{class:"fail"},ic("alert"),h("span",null,h("b",{text:what+" couldn’t update. "}),x.error||""));return null}
+function srcLine(x){if(!x)return null;return h("p",{class:"src"},"Source: "+(x.source||"unknown")+" · as of "+when(x.as_of)+(x.status==="partial"&&x.error?" · "+x.error:""))}
+function toggle(id,btn){const open=st.open.has(id);open?st.open.delete(id):st.open.add(id);btn.setAttribute("aria-expanded",String(!open));const m=btn.nextElementSibling;if(m)m.hidden=open}
+function exp(id,head,more){const o=st.open.has(id);const b=h("button",{class:"item",type:"button","aria-expanded":String(o),onclick:e=>toggle(id,e.currentTarget)},head);const m=h("div",{class:"more",hidden:!o},more);return[b,m]}
+
+/* ---------- views ---------- */
+const TABS=[["home","Home"],["mail","Mail"],["calendar","Calendar"],["markets","Markets"],["news","News"]];
+function topbar(title,extra){return[h("div",{class:"topbar"},h("span",{class:"eyebrow",text:fmt(new Date(),{weekday:"long",day:"numeric",month:"long"})}),h("div",{class:"row"},extra||null,h("button",{class:"iconbtn",type:"button","aria-label":"Settings and status",onclick:openSheet},ic("gear")))),title?h("h1",{class:"title",text:title}):null]}
+function notices(){const out=[];const n=new Date();if(loadErr)out.push(h("div",{class:"notice"},ic("alert"),h("span",{text:loadErr})));
+ /* briefings follow the shift pattern (morning or pre-night), so "missing" means nothing new for 20 hours */
+ if(rec&&!mock){const g=vd(rec.generated_at_utc);if(!g||n-g>72e6)out.push(h("div",{class:"notice"},ic("alert"),h("span",{text:"No new briefing since "+when(rec.generated_at_utc)+". It may be out of date."})))}
+ return out}
+function noData(){return h("div",{class:"card empty"},ic("sun"),h("b",{text:loading?"Loading your briefing…":"No briefing yet"}),loading?null:h("span",{text:"Once a briefing has run, it will appear here. To create one, ask Claude “Run the MOK briefing now”."}))}
+
+function vHome(){const name=settings?.name||DEF.name;const v=[...topbar(null,rec?h("button",{class:"ghost",type:"button",onclick:()=>openBrief(0)},ic("play"),"Briefing"):null)];
+ v.push(h("h1",{class:"title"},greet()+",",h("br"),h("span",{class:"faint",text:name+"."})));
+ v.push(...notices());
+ if(loading)return[...v,h("div",{class:"skel"}),h("div",{class:"skel"}),h("div",{class:"skel"})];
+ if(!rec)return[...v,noData()];
+ const em=emails(),ev=events(),nx=nextEvent(ev),now=new Date();
+ const pri=[];for(const[k,n]of SECS){const x=S(k);if(x&&x.status==="failed")pri.push({icon:"alert",cls:"urgent",k:"Needs fixing",t:n+" couldn’t update",s:x.error||"",go:k==="email"?"mail":k==="crypto"||k==="fx"?"markets":k})}
+ for(const e of byRank(em).filter(e=>e.cls==="critical"||e.cls==="suspicious"||e.action_required).slice(0,3))pri.push({icon:e.cls==="suspicious"?"shield":e.cls==="critical"?"alert":"flag",cls:e.cls==="critical"?"urgent":e.cls==="suspicious"?"suspicious":"important",k:e.cls==="critical"?"Critical email":e.cls==="suspicious"?"Possibly suspicious":"Needs action",t:scrub(e.subject),s:scrub(e.from),go:"mail"});
+ if(nx)pri.push({icon:"calendar",cls:"important",k:nx.s<=now?"On now":"Next",t:nx.title,s:nx.s<=now?"Until "+hm(nx.end_london):when(nx.start_london),go:"calendar"});
+ const top=pri[0],rest=pri.slice(1,4);
+ const hero=h("section",{class:"card hero","aria-label":"Most important today"},top?[h("button",{class:"heroBtn",type:"button",onclick:()=>go(top.go)},h("span",{class:"mark "+top.cls},ic(top.icon)),h("span",{class:"hk",text:top.k}),h("span",{class:"ht",text:top.t}),h("span",{class:"hs",text:top.s})),
+   rest.length?h("div",{class:"list",style:"margin-top:8px;border-top:1px solid var(--line)"},rest.map(p=>h("button",{class:"item",type:"button",onclick:()=>go(p.go)},h("div",{class:"head"},h("span",{class:"mark "+p.cls},ic(p.icon)),h("div",null,h("div",{class:"small faint",text:p.k}),h("div",{class:"t",text:p.t})),h("span",{class:"chev"},ic("go")))))):null]
+  :h("div",{class:"heroBtn",style:"cursor:default"},h("span",{class:"mark"},ic("check")),h("span",{class:"hk",text:"All clear"}),h("span",{class:"ht",text:"Nothing needs you today."})));
+ const cnt=c=>em.filter(e=>c==="attention"?e.action_required:e.cls===c).length;
+ const mx=S("email"),lead=quotes("markets").find(q=>!isUnavail(q)),btc=quotes("crypto").find(q=>q.symbol==="BTC")||quotes("crypto")[0];
+ const row=(icon,label,val,sub,extra,goTo)=>h("button",{class:"glance",type:"button",onclick:goTo},h("span",{class:"gi"},ic(icon)),h("span",{class:"gl"},h("span",{class:"small faint",text:label}),h("span",{class:"gv",text:val}),sub?h("span",{class:"small muted",text:sub}):null),extra||null,h("span",{class:"chev faint"},ic("go")));
+ const glance=h("section",{class:"card","aria-label":"At a glance"},h("div",{class:"chead"},h("h2",{text:"At a glance"})),h("div",{class:"list"},
+  row("mail","Mail",mx?.status==="failed"?"Couldn’t update":cnt("critical")?cnt("critical")+" critical":cnt("attention")?cnt("attention")+" need you":"Nothing urgent",em.length+" kept from "+(mx?.status==="failed"?"—":"the last day"),null,()=>go("mail")),
+  row("calendar","Next up",nx?nx.title:"Nothing this week",nx?(nx.s<=now?"Now · until "+hm(nx.end_london):when(nx.start_london)):"",null,()=>go("calendar")),
+  row("markets","Markets",S("markets")?.status==="failed"?"Couldn’t update":lead?(lead.name||lead.symbol).replace(/\s*\(single source\)/i,"")+" "+priceText(lead):"No verified prices",lead?(closeDay(lead)?closeDay(lead)+"’s close":when(lead.price_time)):"",lead?chg(lead.change_pct):null,()=>{st.mk="stocks";go("markets")}),
+  row("coin","Crypto",S("crypto")?.status==="failed"?"Couldn’t update":btc&&!isUnavail(btc)?"Bitcoin "+priceText(btc):"No verified prices",btc&&!isUnavail(btc)?when(btc.price_time):"",btc&&!isUnavail(btc)?chg(btc.change_24h_pct):null,()=>{st.mk="crypto";go("markets")})));
+ const tn=newsItems().slice(0,3);
+ const stories=h("section",{class:"card","aria-label":"Top stories"},h("div",{class:"chead"},h("h2",{text:"Top stories"})),S("news")?.status==="failed"&&!tn.length?failBox(S("news"),"News"):tn.length?h("div",{class:"list"},tn.map(n=>h("button",{class:"item",type:"button",onclick:()=>go("news")},h("div",{class:"small faint",style:"margin-bottom:3px",text:(n.source_name||"")+" · "+when(n.published_at)}),h("div",{class:"t",style:"font-size:1.0625rem",text:n.headline})))):h("p",{class:"muted",style:"margin:0",text:"No stories with a confirmed time."}));
+ const status=h("button",{class:"row small faint",type:"button",style:"min-height:44px;margin-top:8px",onclick:openSheet},ic("check"),"Updated "+when(rec.last_success_utc||rec.generated_at_utc)+" · "+(rec.status==="ok"?"Complete":rec.status==="partial"?"Partial briefing":"Failed"));
+ return[...v,hero,h("div",{class:"grid two",style:"margin-top:12px"},glance,stories),status]}
+
+function vMail(){const v=[...topbar("Mail")];v.push(...notices());if(!rec)return[...v,noData()];const x=S("email");const f=failBox(x,"Mail");if(f&&x?.status!=="partial"&&!(x?.items||[]).length)return[...v,h("div",{class:"card"},f)];
+ const em=emails();const F=[["all","All",em.length],["critical","Critical",em.filter(e=>e.cls==="critical").length],["important","Important",em.filter(e=>e.cls==="important").length],["attention","Needs action",em.filter(e=>e.action_required).length],["general","General",em.filter(e=>e.cls==="general").length],["suspicious","Suspicious",em.filter(e=>e.cls==="suspicious").length]];
+ v.push(h("div",{class:"chips",role:"group","aria-label":"Filter mail"},F.map(([k,l,n])=>h("button",{class:"chip",type:"button","aria-pressed":String(st.mail===k),onclick:()=>{st.mail=k;render()}},l,h("span",{class:"n num",text:n})))));
+ const list=byRank(em).filter(e=>st.mail==="all"||(st.mail==="attention"?e.action_required:e.cls===st.mail));
+ v.push(h("div",{class:"card"},list.length?h("div",{class:"list"},list.map(e=>exp(e._id,h("div",{class:"head"},h("span",{class:"mark "+(e.cls==="critical"?"urgent":e.cls)},ic(e.cls==="suspicious"?"shield":e.cls==="critical"?"alert":e.cls==="important"?"flag":"mail")),h("div",null,h("div",{class:"row between small"},h("span",{class:"muted",style:"font-weight:600",text:scrub(e.from)}),h("span",{class:"faint num",text:when(e.received_london)})),h("div",{class:"t",text:scrub(e.subject)||"(no subject)"}),h("div",{class:"s",text:scrub(e.summary)})),h("span",{class:"chev"},ic("chev"))),
+  [h("dl",null,h("dt",{text:"Importance"}),h("dd",{text:e.cls==="critical"?"Critical":e.cls==="suspicious"?"Possibly suspicious":e.cls[0].toUpperCase()+e.cls.slice(1)}),h("dt",{text:"Action"}),h("dd",{text:e.action_required?"Needs your attention":"None needed"}),h("dt",{text:"Received"}),h("dd",{text:when(e.received_london)})),
+  e.thread_id&&/^[A-Za-z0-9]+$/.test(e.thread_id)?h("p",null,h("a",{href:"https://mail.google.com/mail/#all/"+e.thread_id,target:"_blank",rel:"noopener noreferrer"},"Open in Gmail")," ",h("span",{class:"faint small",text:"(MOK never changes your mail)"})):null]))):h("div",{class:"empty"},ic("mail"),h("b",{text:"Nothing here"}),"No emails in this filter.")),srcLine(x));
+ return v}
+
+function vCal(){const v=[...topbar("Calendar")];v.push(...notices());if(!rec)return[...v,noData()];const x=S("calendar");if(x?.status==="failed")return[...v,h("div",{class:"card"},failBox(x,"Calendar"))];
+ const ev=events(),nx=nextEvent(ev),tk=ldate(new Date());const td=ev.filter(e=>e.today),up=ev.filter(e=>!e.today&&e.day>tk);
+ const evEl=e=>{const now=!e.all_day&&e.s<=new Date()&&e.en>new Date();const conf=[...(e._c||[])];return h("div",{class:"ev"+(now?" now":"")},exp(e._id,h("div",{class:"head"},h("div",{style:"width:62px;flex:none"},h("div",{class:"num",style:"font-weight:600",text:e.all_day?"All day":hm(e.start_london)}),e.all_day?null:h("div",{class:"faint small num",text:hm(e.end_london)})),h("div",null,h("div",{class:"t",text:e.title}),h("div",{class:"s",text:[now?"Happening now":nx===e?"Next":"",e.location,conf.length?"Possible conflict":""].filter(Boolean).join(" · ")})),h("span",{class:"chev"},ic("chev"))),
+  h("dl",null,h("dt",{text:"When"}),h("dd",{text:e.all_day?dayLabel(e.day)+" · all day":when(e.start_london)+" – "+when(e.end_london)}),e.location?[h("dt",{text:"Where"}),h("dd",{text:e.location})]:null,conf.length?[h("dt",{text:"Conflict"}),h("dd",{text:"Overlaps "+conf.join(", ")})]:null)))};
+ const tdAll=td.filter(e=>e.all_day),tdT=td.filter(e=>!e.all_day);
+ v.push(h("section",{class:"card","aria-labelledby":"ct"},h("div",{class:"chead"},h("h2",{id:"ct",text:"Today"}),nx?h("span",{class:"pill",text:(nx.s<=new Date()?"Now: ":"Next: ")+nx.title}):null),
+  tdAll.length?h("div",{class:"allday"},tdAll.map(e=>h("span",null,"All day · "+e.title))):null,
+  tdT.length?h("div",{class:"tl list"},tdT.map(evEl)):h("div",{class:"empty",style:"padding:22px 8px"},ic("sun"),h("b",{text:"A clear day"}),tdAll.length?"Only all-day items today.":"Nothing scheduled today.")));
+ if(up.length){const days=[...new Set(up.map(e=>e.day))];v.push(h("section",{class:"card","aria-label":"Upcoming"},h("div",{class:"chead"},h("h2",{text:"Coming up"})),days.map(d=>{const de=up.filter(e=>e.day===d);return[h("div",{class:"dayh",text:dayLabel(d)}),de.filter(e=>e.all_day).length?h("div",{class:"allday"},de.filter(e=>e.all_day).map(e=>h("span",null,"All day · "+e.title))):null,h("div",{class:"tl list"},de.filter(e=>!e.all_day).map(evEl))]})))}
+ v.push(srcLine(x));return v}
+
+function quoteRow(q,id){const un=isUnavail(q);const flags=[q.price_kind&&!un?(q.price_kind==="close"?"Close":q.price_kind[0].toUpperCase()+q.price_kind.slice(1)):null,/single source/i.test(q.name||"")?"Single source":null,q.disagree?"Sources disagree":null].filter(Boolean);
+ const nm=(q.name||q.symbol||"").replace(/\s*\(single source\)/i,"");const sp=spark(q.history);
+ return exp(id,h("div",{class:"quote",style:"padding:0"},h("span",{class:"nm",text:nm}),h("span",{class:"v num",text:priceText(q)}),h("span",{class:"m",text:un?"No verified price":flags.join(" · ")+" · "+when(q.price_time)}),h("span",{class:"c"},un?null:chg(q.change_pct??q.change_24h_pct,q.change_24h_pct!=null?" 24h":""))),
+  [sp,sp?h("div",{class:"tiny faint",text:"Chart: "+(q.history_source||"verified history in record")}):null,h("dl",null,h("dt",{text:"Symbol"}),h("dd",{text:q.symbol||"—"}),un?[h("dt",{text:"Status"}),h("dd",{text:"Unavailable: no verified price and time"})]:[h("dt",{text:"Price time"}),h("dd",{text:when(q.price_time)}),q.price_gbp!=null&&q.currency!=="GBP"?[h("dt",{text:"In GBP"}),h("dd",{class:"num",text:"£"+nf(q.price_gbp)})]:null],exOf(q.symbol)?[h("dt",{text:"Exchange"}),h("dd",{text:HOURS[exOf(q.symbol)][3]+" · "+(exOpen(exOf(q.symbol))?"in trading hours":exHoliday(exOf(q.symbol))?"closed for a holiday":"closed now")+(HOL[exOf(q.symbol)]?"":" (holidays not checked)")})]:null),sp?null:h("p",{class:"tiny faint",text:"No verified history in this briefing, so no chart is drawn."})])}
+function vMarkets(){const v=[...topbar("Markets")];v.push(...notices());if(!rec)return[...v,noData()];
+ v.push(h("div",{class:"seg",role:"tablist","aria-label":"Markets view"},[["stocks","Stocks"],["crypto","Crypto"]].map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(st.mk===k),onclick:()=>{st.mk=k;render()}},l))));
+ const nws=newsItems();
+ if(st.mk==="stocks"){const x=S("markets");const f=x?.status==="failed"?failBox(x,"Markets"):null;
+  const ex=["LSE","NY","EU","TSE"];v.push(h("div",{class:"chips","aria-label":"Exchange status"},ex.map(e=>h("span",{class:"chip",style:"cursor:default"},h("span",{"aria-hidden":"true",text:exOpen(e)?"●":"○"}),HOURS[e][3]+" "+(exOpen(e)?"open":exHoliday(e)?"closed · holiday":"closed")))));
+  const all=quotes("markets");const wl=all.filter(q=>String(q.symbol||"").includes(":")),ix=all.filter(q=>!String(q.symbol||"").includes(":"));
+  v.push(h("section",{class:"card"},h("div",{class:"chead"},h("h2",{text:"Indices"})),f||(ix.length?h("div",{class:"list"},ix.map((q,i)=>quoteRow(q,"q"+i))):h("div",{class:"muted",text:"No index prices in this briefing."})),srcLine(x)));
+  v.push(h("section",{class:"card"},h("div",{class:"chead"},h("h2",{text:"Watchlist"})),wl.length?h("div",{class:"list"},wl.map((q,i)=>quoteRow(q,"w"+i))):h("div",{class:"empty",style:"padding:18px 8px"},ic("markets"),h("b",{text:"No watchlist yet"}),"Add symbols such as LSE:XXXX in Settings.")));
+  const mn=nws.filter(isMarket);if(mn.length)v.push(h("section",{class:"card"},h("div",{class:"chead"},h("h2",{text:"Market news"})),h("div",{class:"list"},mn.map(newsRow))));
+ }else{const x=S("crypto");const f=x?.status==="failed"?failBox(x,"Crypto"):null;const cq=quotes("crypto");const hero=cq.find(q=>q.symbol==="BTC")||cq[0];
+  if(f)v.push(h("div",{class:"card"},f));
+  if(hero&&!f){const un=isUnavail(hero);v.push(h("section",{class:"card","aria-label":"Bitcoin"},h("div",{class:"row",style:"gap:10px;margin-bottom:6px"},h("span",{class:"mark"},ic("coin")),h("span",{class:"muted",style:"font-weight:600",text:hero.symbol==="BTC"?"Bitcoin":hero.symbol})),h("div",{class:"big num",text:priceText(hero)}),un?null:h("div",{class:"row",style:"gap:12px;margin-top:4px"},hero.price_gbp!=null?h("span",{class:"muted num",text:"£"+nf(hero.price_gbp)}):null,chg(hero.change_24h_pct," 24h")),h("div",{class:"small faint",style:"margin-top:6px",text:un?"No verified price":(hero.price_kind||"")+" · "+when(hero.price_time)}),spark(hero.history)))}
+  const rest=cq.filter(q=>q!==hero);if(rest.length&&!f)v.push(h("section",{class:"card"},h("div",{class:"chead"},h("h2",{text:"Watchlist"})),h("div",{class:"list"},rest.map((q,i)=>quoteRow({...q,name:q.symbol==="ETH"?"Ethereum":q.symbol},"k"+i)))));
+  const fx=S("fx");if(fx?.rates?.length)v.push(h("section",{class:"card"},h("div",{class:"chead"},h("h2",{text:"Sterling reference rates"})),h("div",{class:"list"},fx.rates.map(r=>h("div",{class:"quote"},h("span",{class:"nm",text:r.pair}),h("span",{class:"v num",text:nf(r.rate,4)??"Unavailable"}),h("span",{class:"m",text:"Reference rate · "+(r.rate_date||"date unknown")}),h("span")))),srcLine(fx)));
+  if(x)v.push(srcLine(x));const cn=nws.filter(isCrypto);if(cn.length)v.push(h("section",{class:"card"},h("div",{class:"chead"},h("h2",{text:"Crypto news"})),h("div",{class:"list"},cn.map(newsRow))));
+ }return v}
+
+function newsRow(n){return exp(n._id+(st.tab==="news"?"":"x"),h("div",{class:"head"},h("div",null,h("div",{class:"small faint",style:"margin-bottom:3px"},[(CAT[n.category]||null),n.kind?n.kind[0].toUpperCase()+n.kind.slice(1):null,n.source_name].filter(Boolean).join(" · ")),h("div",{class:"t",style:"font-size:1.125rem;letter-spacing:-.01em",text:n.headline}),h("div",{class:"s",text:n.summary})),h("span",{class:"chev"},ic("chev"))),
+ [n.why_it_matters?h("p",{style:"margin:6px 0 0;color:var(--t1)"},h("b",{text:"Why it matters: "}),n.why_it_matters):null,h("p",{class:"small faint",style:"margin:8px 0 0",text:"Published "+when(n.published_at)}),safeUrl(n.source_url)?h("p",{style:"margin:8px 0 0"},h("a",{href:safeUrl(n.source_url),target:"_blank",rel:"noopener noreferrer"},"Read at "+(n.source_name||"source"))):null])}
+function vNews(){const v=[...topbar("News")];v.push(...notices());if(!rec)return[...v,noData()];const x=S("news");if(x?.status==="failed"&&!(x.items||[]).length)return[...v,h("div",{class:"card"},failBox(x,"News"))];
+ const all=newsItems();const cats=[...new Set(all.map(n=>n.category).filter(c=>CAT[c]))];
+ if(cats.length)v.push(h("div",{class:"chips",role:"group","aria-label":"Filter news"},[["all","All"],...cats.map(c=>[c,CAT[c]])].map(([k,l])=>h("button",{class:"chip",type:"button","aria-pressed":String(st.news===k),onclick:()=>{st.news=k;render()}},l))));
+ const list=all.filter(n=>st.news==="all"||n.category===st.news);
+ v.push(h("div",{class:"card"},list.length?h("div",{class:"list"},list.map(newsRow)):h("div",{class:"empty"},ic("news"),h("b",{text:"No stories"}),"Nothing in this category today.")),srcLine(x));return v}
+
+/* ---------- render & navigation ---------- */
+function navRender(){const t=$("tabs");t.textContent="";for(const[k,l]of TABS)t.append(h("button",{class:"tab",type:"button","aria-current":st.tab===k?"page":null,onclick:()=>go(k)},ic(k),h("span",{text:l})));$("navfoot").textContent=rec?"Updated "+when(rec.last_success_utc||rec.generated_at_utc):""}
+function render(keepScroll=true){const m=$("main");const y=window.scrollY;m.textContent="";const w=h("div",{class:"view"});if(mock)w.append(h("div",{class:"mockbar",text:"MOCK DATA · preview only, not your real briefing"}));
+ w.append(...({home:vHome,mail:vMail,calendar:vCal,markets:vMarkets,news:vNews}[st.tab]()).filter(Boolean));m.append(w);navRender();if(keepScroll)window.scrollTo(0,y)}
+let lastAnn="";function announce(){const t=(TABS.find(x=>x[0]===st.tab)||[])[1]||"";if(t!==lastAnn){lastAnn=t;$("announce").textContent=t}}
+function go(tab,fromHash){if(!TABS.some(t=>t[0]===tab))tab="home";st.scroll[st.tab]=window.scrollY;st.tab=tab;if(!fromHash){const hs="#"+(tab==="markets"&&st.mk==="crypto"?"markets-crypto":tab);if(location.hash!==hs)try{history.pushState(null,"",hs)}catch{location.hash=hs}}render(false);announce();window.scrollTo(0,st.scroll[tab]||0);$("main").focus({preventScroll:true})}
+function fromHash(){const k=(location.hash||"").slice(1);if(k==="markets-crypto"){st.mk="crypto";go("markets",true)}else go(TABS.some(t=>t[0]===k)?k:"home",true)}
+addEventListener("hashchange",fromHash);addEventListener("popstate",fromHash);
+/* swipe between dashboard sections (touch only; ignores horizontal scrollers and form fields) */
+{let sx=0,sy=0,ok=false;const m=$("main");m.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=e.touches.length===1&&!e.target.closest(".chips,.seg,input,textarea,svg,a")},{passive:true});
+ m.addEventListener("touchend",e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2.2){const i=TABS.findIndex(x=>x[0]===st.tab);const j=dx<0?i+1:i-1;if(j>=0&&j<TABS.length)go(TABS[j][0])}},{passive:true})}
+
+/* ---------- briefing ---------- */
+const B={user:false,i:0,n:0,play:true,el:0,dur:[],say:[],reading:false,last:0,raf:0,open:false};
+function slideData(){const name=settings?.name||DEF.name;const out=[];const add=(k,label,content,say,dur)=>out.push({k,label,content,say,dur});
+ add("hello","Welcome",[h("div",{class:"word",text:"MOK"}),h("div",{class:"hello",style:"margin-top:28px"},greet()+",",h("b",{text:name+"."})),h("p",{class:"muted",style:"font-size:1.125rem;margin:22px 0 0",text:fmt(new Date(),{weekday:"long",day:"numeric",month:"long"})}),mock?h("p",{class:"pill",text:"MOCK DATA"}):null,h("p",{class:"faint small",style:"margin-top:8px",text:"Briefing from "+when(rec.generated_at_utc)})],`${greet()}, ${name}. It's ${fmt(new Date(),{weekday:"long",day:"numeric",month:"long"})}.`,4500);
+ {const x=S("email"),em=emails();const top=byRank(em).filter(e=>e.cls!=="general"||e.action_required).slice(0,3);const fb=failBox(x,"Mail");const c=k=>em.filter(e=>k==="attention"?e.action_required:e.cls===k).length;
+  add("mail","Inbox",[h("div",{class:"k",text:"Inbox"}),h("h2",{text:fb&&x?.status==="failed"?"Mail didn’t update.":c("critical")?c("critical")+" critical "+(c("critical")>1?"emails":"email")+".":c("attention")?c("attention")+(c("attention")>1?" emails need you.":" email needs you."):c("suspicious")?c("suspicious")+" possibly suspicious.":"Nothing needs you."}),fb&&x?.status==="failed"?fb:[h("div",{class:"stats"},[["Critical",c("critical"),"hot"],["Important",c("important")],["Action",c("attention")],["Suspicious",c("suspicious")]].map(([l,n,hot])=>h("div",{class:"stat"+(hot&&n?" hot":"")},h("b",{class:"num",text:n}),h("span",{text:l})))),
+   h("div",{class:"card"},top.length?h("div",{class:"list"},top.map(e=>h("div",{class:"item",style:"cursor:default"},h("div",{class:"head"},h("span",{class:"mark "+(e.cls==="critical"?"urgent":e.cls)},ic(e.cls==="suspicious"?"shield":e.cls==="critical"?"alert":"flag")),h("div",null,h("div",{class:"small muted",style:"font-weight:600",text:scrub(e.from)}),h("div",{class:"t",text:scrub(e.subject)}),h("div",{class:"s",text:scrub(e.summary)})))))):h("p",{class:"muted",style:"margin:0",text:"Only routine updates arrived."})),
+   em.length>top.length?h("p",{class:"faint small",style:"margin-top:12px",text:"+"+(em.length-top.length)+" more in Mail"}):null]],
+   x?.status==="failed"?"Mail couldn't update.":`Inbox. ${c("critical")} critical, ${c("important")} important, ${c("suspicious")} possibly suspicious. `+top.map(e=>`${scrub(e.from)}: ${scrub(e.subject)}.`).join(" "),5000+top.length*2600)}
+ {const x=S("calendar"),ev=events(),nx=nextEvent(ev),td=ev.filter(e=>e.today);const fb=x?.status==="failed"?failBox(x,"Calendar"):null;
+  add("cal","Today",[h("div",{class:"k",text:"Today"}),h("h2",{text:fb?"Calendar didn’t update.":nx?(nx.s<=new Date()?"On now: ":"Next: ")+nx.title+".":"A clear day."}),fb||[nx?h("p",{class:"muted",style:"font-size:1.125rem;margin:-10px 0 20px",text:nx.s<=new Date()?"Until "+hm(nx.end_london):when(nx.start_london)+" – "+hm(nx.end_london)}):null,
+   td.length?h("div",{class:"card"},td.filter(e=>e.all_day).length?h("div",{class:"allday"},td.filter(e=>e.all_day).map(e=>h("span",null,"All day · "+e.title))):null,h("div",{class:"tl list"},td.filter(e=>!e.all_day).map(e=>h("div",{class:"ev"+(e===nx?" now":""),style:"padding:12px 0"},h("div",{class:"row"},h("span",{class:"num",style:"width:56px;font-weight:600",text:hm(e.start_london)}),h("span",{text:e.title}),(e._c?.size)?h("span",{class:"pill warn",text:"Conflict"}):null))))):h("div",{class:"card empty"},ic("sun"),h("b",{text:"Nothing scheduled today"}),"Enjoy the space."),
+   (()=>{const up=ev.filter(e=>!e.today&&e.day>ldate(new Date()));return up.length?h("p",{class:"faint small",style:"margin-top:14px",text:"Coming up: "+up.slice(0,2).map(e=>e.title.replace(/\s*\([^)]*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[^)]*\)\s*$/,"")+", "+fmt(new Date(e.day+"T12:00:00Z"),{weekday:"short",day:"numeric",month:"short"})).join(", ")+(up.length>2?" and "+(up.length-2)+" more":"")}):null})()]],
+   fb?"Calendar couldn't update.":nx?`${nx.s<=new Date()?"On now":"Next"}: ${nx.title}, ${nx.s<=new Date()?"until "+hm(nx.end_london):when(nx.start_london)}.`:"Nothing scheduled today.",7000)}
+ {const x=S("markets"),q=quotes("markets");const fb=x?.status==="failed"?failBox(x,"Markets"):null;const any=["LSE","NY"].some(exOpen);const ok=q.filter(z=>!isUnavail(z));const lead=ok.find(z=>/FTSE 100/i.test(z.name||""))||ok[0];
+  add("mk","Markets",[h("div",{class:"k",text:"Markets"}),h("h2",{text:fb?"Markets didn’t update.":lead?((closeDay(lead)&&closeDay(lead)!=="Today"?closeDay(lead)+": ":"")+(lead.name||lead.symbol).replace(/\s*\(single source\)/i,"")+(typeof lead.change_pct==="number"?(closeDay(lead)?" closed ":" ")+(lead.change_pct>0?"up ":lead.change_pct<0?"down ":"flat ")+nf(Math.abs(lead.change_pct))+"%":" at "+priceText(lead))+"."):"No verified prices."}),fb||[h("p",{class:"muted",style:"margin:-10px 0 18px",text:(any?"Markets are open. ":"Markets are closed. ")+(ok[0]?.price_kind==="close"?"These are "+(closeDay(ok[0])==="Today"?"today’s":closeDay(ok[0])+"’s")+" closing prices.":"")+(q.length>5?" "+(q.length-5)+" more in Markets.":"")}),
+   h("div",{class:"card"},h("div",{class:"list"},q.slice(0,5).map(z=>h("div",{class:"quote"},h("span",{class:"nm",text:(z.name||z.symbol).replace(/\s*\(single source\)/i,"")}),h("span",{class:"v num",text:priceText(z)}),h("span",{class:"m",text:isUnavail(z)?"No verified price":when(z.price_time)}),h("span",{class:"c"},isUnavail(z)?null:chg(z.change_pct)))))),h("p",{class:"faint small",style:"margin-top:12px",text:"Sources and times are in Markets."})]],
+   fb?"Markets couldn't update.":"Markets. "+ok.slice(0,4).map(z=>`${(z.name||z.symbol).replace(/\s*\(single source\)/i,"")} ${priceText(z)}, ${z.change_pct>0?"up":"down"} ${nf(Math.abs(z.change_pct||0))} percent.`).join(" "),9000)}
+ {const x=S("crypto"),q=quotes("crypto");const fb=x?.status==="failed"?failBox(x,"Crypto"):null;const hero=q.find(z=>z.symbol==="BTC")||q[0];
+  add("cr","Crypto",[h("div",{class:"k",text:"Crypto"}),fb?[h("h2",{text:"Crypto didn’t update."}),fb]:hero?[h("div",{class:"muted",style:"font-weight:600;margin-bottom:6px",text:hero.symbol==="BTC"?"Bitcoin":hero.symbol}),h("div",{class:"big num",style:"font-size:clamp(2.6rem,11vw,4rem)",text:priceText(hero)}),isUnavail(hero)?null:h("div",{class:"row",style:"gap:12px;margin:6px 0 4px"},hero.price_gbp!=null?h("span",{class:"muted num",style:"font-size:1.125rem",text:"£"+nf(hero.price_gbp)}):null,chg(hero.change_24h_pct," 24h")),h("div",{class:"faint small",text:isUnavail(hero)?"No verified price":"As of "+when(hero.price_time)}),spark(hero.history),
+   q.length>1?h("div",{class:"card",style:"margin-top:22px"},h("div",{class:"list"},q.filter(z=>z!==hero).map(z=>h("div",{class:"quote"},h("span",{class:"nm",text:z.symbol==="ETH"?"Ethereum":z.symbol}),h("span",{class:"v num",text:priceText(z)}),h("span",{class:"m",text:isUnavail(z)?"No verified price":z.price_gbp!=null?"£"+nf(z.price_gbp):""}),h("span",{class:"c"},chg(z.change_24h_pct," 24h")))))):null]:[h("h2",{text:"No verified prices."})]],
+   fb?"Crypto couldn't update.":hero?`Bitcoin ${priceText(hero)}.`+q.filter(z=>z!==hero).map(z=>` ${z.symbol==="ETH"?"Ethereum":z.symbol} ${priceText(z)}.`).join(""):"",6500)}
+ {const x=S("news"),n=newsItems().slice(0,3);const fb=x?.status==="failed"&&!n.length?failBox(x,"News"):null;
+  add("nw","News",[h("div",{class:"k",text:n.length?"News · "+n.length+(n.length>1?" stories":" story"):"News"}),fb?[h("h2",{text:"News didn’t update."}),fb]:!n.length?h("h2",{text:"No stories with a confirmed time."}):h("div",{class:"list"},n.map((s,j)=>j===0?h("article",{style:"padding:0 0 18px"},h("div",{class:"small faint",style:"margin-bottom:6px",text:[s.source_name,when(s.published_at)].filter(Boolean).join(" · ")}),h("h2",{style:"font-size:clamp(1.75rem,7vw,2.5rem);margin-bottom:10px",text:s.headline}),h("div",{class:"muted",text:s.summary})):h("article",{style:"padding:16px 0"},h("div",{class:"small faint",style:"margin-bottom:4px",text:[s.source_name,when(s.published_at)].filter(Boolean).join(" · ")}),h("div",{style:"font-size:1.25rem;font-weight:600;letter-spacing:-.015em;line-height:1.3",text:s.headline}),h("div",{class:"muted",style:"margin-top:4px",text:s.summary}))))],
+   fb?"News couldn't update.":"News. "+n.map(s=>s.headline+".").join(" "),5000+n.length*3800)}
+ add("end","Done",[h("div",{class:"word",text:"MOK"}),h("h2",{style:"margin-top:26px;font-size:clamp(2.4rem,10vw,3.5rem)",text:"You’re all caught up."}),h("p",{class:"muted",style:"margin:-8px 0 30px",text:"Everything is waiting in your dashboard."}),h("div",null,h("button",{class:"cta",type:"button",id:"b-open",onclick:()=>closeBrief(true)},"Open Dashboard",ic("go"))),h("p",{style:"margin-top:18px"},h("button",{class:"ghost",type:"button",onclick:()=>openBrief(0)},ic("replay"),"Replay"))],"You're all caught up.",0);
+ return out}
+function buildBrief(){const tr=$("track"),bar=$("bbar");tr.textContent="";bar.textContent="";const sd=slideData();B.n=sd.length;B.dur=sd.map(s=>s.dur);B.say=sd.map(s=>s.say);
+ sd.forEach((s,i)=>{tr.append(h("section",{class:"slide",role:"group","aria-roledescription":"slide","aria-label":`${i+1} of ${sd.length}: ${s.label}`,"data-i":i},h("div",{class:"sin rise"},s.content)));bar.append(h("div",{class:"seg-p"},h("i")))});}
+function setFill(){const f=[...$("bbar").querySelectorAll("i")];f.forEach((x,i)=>x.style.width=i<B.i?"100%":i>B.i?"0%":(B.dur[i]?Math.min(100,B.el/B.dur[i]*100):100)+"%")}
+function playBtn(){const b=$("b-play");b.textContent="";const final=B.i===B.n-1;b.append(ic(B.play&&!final?"pause":"play"));b.setAttribute("aria-label",B.play&&!final?"Pause":"Play");b.disabled=final;b.style.opacity=final?.35:1}
+function show(i,smooth=true){i=Math.max(0,Math.min(B.n-1,i));const ch=i!==B.i;B.i=i;B.el=0;const tr=$("track");tr.scrollTo({left:i*tr.clientWidth,behavior:smooth&&!reduce()?"smooth":"auto"});
+ [...tr.children].forEach((s,j)=>{s.classList.toggle("on",j===i);s.inert=j!==i;s.setAttribute("aria-hidden",String(j!==i))});
+ $("b-pos").textContent=`${i+1} of ${B.n}`;$("b-prev").disabled=i===0;$("b-next").disabled=i===B.n-1;$("b-prev").style.opacity=i===0?.35:1;$("b-next").style.opacity=i===B.n-1?.35:1;
+ playBtn();setFill();if(i===B.n-1){markSeen();if(B.user)setTimeout(()=>$("b-open")?.focus({preventScroll:true}),reduce()?0:450)}if(B.reading&&ch)speak()}
+function tick(t){if(!B.open)return;const dt=B.last?Math.min(100,t-B.last):0;B.last=t;if(B.play&&!B.reading&&B.dur[B.i]){B.el+=dt;if(B.el>=B.dur[B.i]){show(B.i+1)}else setFill()}B.raf=requestAnimationFrame(tick)}
+function markSeen(){if(mock||!rec)return;ls.set("mok:seen",rec.run_id);if(db&&settings?.seen_run_id!==rec.run_id){const n={...DEF,...(settings||{}),seen_run_id:rec.run_id};settings=n;db.doc("mok/settings").set(n).catch(()=>{})}}
+function setPlay(p){B.play=p;playBtn()}
+function openBrief(i=0){if(!rec)return;buildBrief();B.open=true;B.play=true;B.last=0;$("brief").hidden=false;$("app").inert=true;document.documentElement.style.overflow="hidden";requestAnimationFrame(()=>{show(i,false);if(B.user)$("track").focus({preventScroll:true})});cancelAnimationFrame(B.raf);B.raf=requestAnimationFrame(tick)}
+function closeBrief(){B.open=false;cancelAnimationFrame(B.raf);stopSpeak();markSeen();$("brief").hidden=true;$("app").inert=false;document.documentElement.style.overflow="";st.tab="home";render(false);window.scrollTo(0,0);$("main").focus({preventScroll:true})}
+$("b-prev").append(ic("left"));$("b-next").append(ic("right"));
+$("b-prev").onclick=()=>show(B.i-1);$("b-next").onclick=()=>show(B.i+1);$("b-play").onclick=()=>setPlay(!B.play);$("b-skip").onclick=()=>closeBrief();
+{const tr=$("track");let sto=0;tr.addEventListener("scroll",()=>{clearTimeout(sto);sto=setTimeout(()=>{const j=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));if(j!==B.i)show(j,false)},90)},{passive:true});
+ tr.addEventListener("pointerdown",e=>{if(e.target.closest(".sin")&&!e.target.closest("#b-open"))setPlay(false)});
+ tr.addEventListener("scroll",e=>{if(e.target.classList?.contains("slide"))setPlay(false)},{capture:true,passive:true});
+ tr.addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&e.target.closest(".slide")?.scrollHeight>e.target.closest(".slide")?.clientHeight)setPlay(false)},{passive:true});
+ addEventListener("resize",()=>{if(B.open)tr.scrollTo({left:B.i*tr.clientWidth})})}
+$("brief").addEventListener("focusin",e=>{if(e.target.closest(".sin a,.sin button")&&!e.target.matches("#b-open"))setPlay(false)});
+["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{B.user=true},{capture:true}));
+addEventListener("keydown",e=>{if(!B.open||e.target.closest("input,textarea"))return;if(e.key==="ArrowRight"){e.preventDefault();show(B.i+1)}else if(e.key==="ArrowLeft"){e.preventDefault();show(B.i-1)}else if(e.key===" "&&!e.target.closest("button")){e.preventDefault();setPlay(!B.play)}else if(e.key==="Escape"){e.preventDefault();closeBrief()}else if(e.key==="Home"){show(0)}else if(e.key==="End"){show(B.n-1)}});
+/* read aloud: the browser's own speech engine, no AI and no cost */
+const TTS="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
+function stopSpeak(){B.reading=false;try{speechSynthesis.cancel()}catch{}const b=$("b-say");b.setAttribute("aria-pressed","false");b.style.background=""}
+function speak(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(B.say[B.i]||"");u.lang="en-GB";const v=speechSynthesis.getVoices().find(v=>v.lang==="en-GB");if(v)u.voice=v;const at=B.i;u.onend=()=>{if(B.reading&&B.i===at&&B.i<B.n-1)show(B.i+1)};speechSynthesis.speak(u)}catch{stopSpeak()}}
+if(TTS){const b=$("b-say");b.hidden=false;b.append(ic("speak"));b.onclick=()=>{if(B.reading)stopSpeak();else{B.reading=true;b.setAttribute("aria-pressed","true");b.style.background="var(--s4)";speak()}}}
+
+/* ---------- settings / status sheet ---------- */
+function openSheet(){const d=$("sheet"),s=$("shin");s.textContent="";const x=rec;
+ s.append(h("div",{class:"topbar"},h("h2",{id:"sh-h",style:"margin:0;font-size:1.75rem;letter-spacing:-.02em",text:"Settings"}),h("button",{class:"iconbtn",type:"button","aria-label":"Close settings",onclick:()=>d.close()},ic("x"))));
+ s.append(h("div",{class:"grp"},h("div",{class:"row",style:"flex-wrap:wrap;gap:10px"},h("button",{class:"ghost",type:"button",disabled:!rec,onclick:()=>{d.close();openBrief(0)}},ic("replay"),"Replay briefing"),h("button",{class:"ghost",type:"button",onclick:async()=>{mock=false;rec=real;await load();d.close()}},ic("refresh"),"Reload saved data")),
+  h("p",{class:"small faint",style:"margin:10px 4px 0",text:"Reloading only re-reads the saved briefing. To fetch new data, ask Claude “Run the MOK briefing now” or “Retry failed MOK sections”."})));
+ s.append(h("div",{class:"grp"},h("h3",{text:"Briefing status"}),h("div",{class:"card"},x?h("div",{class:"list"},h("div",{class:"srow"},h("span",{text:"Last successful update"}),h("span",{class:"muted",text:when(x.last_success_utc)})),h("div",{class:"srow"},h("span",{text:"Overall"}),h("span",{class:"pill",text:x.status})),SECS.map(([k,n])=>{const y=x.sections?.[k];return h("div",{class:"srow"},h("span",null,n,h("br"),h("span",{class:"tiny faint",text:y?.as_of?"as of "+when(y.as_of):""})),h("span",{class:"pill"+(y?.status==="failed"?" urgent":y?.status==="partial"?" warn":""),text:y?.status||"missing"}))})):h("p",{class:"muted",style:"margin:0",text:loading?"Loading…":"No briefing saved yet."}))));
+ const sv={...DEF,...(settings||{})};
+ s.append(h("div",{class:"grp"},h("h3",{text:"Preferences"}),h("div",{class:"card"},h("div",{class:"list"},[["Indices",sv.indices.join(", ")],["Watchlist shares",sv.watchlist_equities.join(", ")||"None yet"],["Watchlist crypto",sv.watchlist_crypto.join(", ")],["Briefing times","05:10 before day shifts and days off, 16:10 before nights"]].map(([k,v])=>h("div",{class:"srow"},h("span",{text:k}),h("span",{class:"muted",style:"text-align:right",text:v})))),h("p",{class:"small faint",style:"margin:10px 0 0",text:"To change any of these, tell Claude in chat. This app can only read your briefing; it can’t change anything."}))));
+ s.append(h("div",{class:"grp"},h("h3",{text:"Security"}),h("div",{class:"card"},h("p",{class:"small muted",style:"margin-top:0",text:"Your briefing is encrypted. This device holds the key that unlocks it."}),h("button",{class:"ghost",type:"button",onclick:async()=>{await keyDel();d.close();lockScreen()}},"Lock MOK on this device"))));
+ const adv=h("details",{class:"grp"},h("summary",{class:"chip",style:"display:inline-flex;cursor:pointer"},"Advanced"));
+ adv.append(h("div",{class:"grp"},h("h3",{text:"Preview"}),h("div",{class:"card"},h("p",{class:"small muted",style:"margin-top:0",text:"Made-up sample data for checking the layout. It is labelled MOCK everywhere and never saved."}),h("div",{class:"row",style:"flex-wrap:wrap;gap:10px"},h("button",{class:"ghost",type:"button",onclick:()=>{mock=true;rec=MOCK();d.close();render();openBrief(0)}},"Show MOCK preview"),h("button",{class:"ghost",type:"button",disabled:!mock,onclick:()=>{mock=false;rec=real;d.close();render()}},"Back to real data")))));
+ adv.append(h("div",{class:"grp"},h("h3",{text:"Build progress"}),h("div",{class:"card"},h("table",{class:"g"},h("tbody",null,PROGRESS.gates.map(([g,r,e])=>h("tr",null,h("td",{text:g}),h("td",null,h("span",{class:"pill"+(r==="fail"?" urgent":r.startsWith("part")?" warn":""),text:r}),h("div",{class:"tiny faint",style:"margin-top:6px",text:e})))))),h("p",{class:"tiny faint",text:"PROGRESS, "+PROGRESS.updated+": "+PROGRESS.note}))));
+ s.append(adv);
+ s.append(h("p",{class:"tiny faint",style:"margin:22px 4px 0",text:"MOK is read-only. Your briefing arrives encrypted and is unlocked only on your devices. Opening the app never regenerates anything or contacts your mail or calendar."}));
+ d.showModal();d.querySelector(".iconbtn").focus()}
+$("sheet").addEventListener("close",()=>$("main").focus({preventScroll:true}));
+
+/* ---------- data ---------- */
+function validRec(r){const S2=["ok","partial","failed","skipped"];if(!r||typeof r!=="object")return"Not a JSON object.";if(r.schema!=="mok.briefing.v1")return"schema must be mok.briefing.v1.";if(typeof r.run_id!=="string"||!r.run_id)return"run_id missing.";if(!/^\d{4}-\d{2}-\d{2}$/.test(r.run_key||""))return"run_key must be YYYY-MM-DD.";if(!vd(r.generated_at_utc))return"generated_at_utc is not a valid time.";if(!["ok","partial","failed"].includes(r.status))return"status must be ok, partial or failed.";if(!r.sections||typeof r.sections!=="object")return"sections missing.";for(const[k]of SECS){const y=r.sections[k];if(y&&!S2.includes(y.status))return k+".status is invalid."}return null}
+/* encrypted briefing: data/current.json is sealed with MOK's public key; only the passcode-unlocked private key on this device opens it */
+const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("mok",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function keyGet(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction("k").objectStore("k").get("priv");q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}catch{return null}}
+async function keyPut(k){const d=await idb();await new Promise((r,j)=>{const t=d.transaction("k","readwrite");t.objectStore("k").put(k,"priv");t.oncomplete=r;t.onerror=()=>j(t.error)})}
+async function keyDel(){try{const d=await idb();await new Promise(r=>{const t=d.transaction("k","readwrite");t.objectStore("k").delete("priv");t.oncomplete=r;t.onerror=r})}catch{}}
+async function unlockKey(code){const r=await fetch("vault.json",{cache:"no-store"});if(!r.ok)throw new Error("vault");const v=await r.json();const s=crypto.subtle;
+ const base=await s.importKey("raw",new TextEncoder().encode(code.replace(/[^A-Za-z0-9]/g,"").toUpperCase()),"PBKDF2",false,["deriveKey"]);
+ const wk=await s.deriveKey({name:"PBKDF2",salt:b64(v.salt),iterations:v.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["unwrapKey"]);
+ return s.unwrapKey("pkcs8",b64(v.ct),wk,{name:"AES-GCM",iv:b64(v.iv)},{name:"RSA-OAEP",hash:"SHA-256"},false,["decrypt"])}
+async function openEnv(k,e){const s=crypto.subtle;const raw=await s.decrypt({name:"RSA-OAEP"},k,b64(e.ek));const ak=await s.importKey("raw",raw,"AES-GCM",false,["decrypt"]);const pt=await s.decrypt({name:"AES-GCM",iv:b64(e.iv)},ak,b64(e.ct));const txt=e.zip==="gzip"?await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text():new TextDecoder().decode(pt);return JSON.parse(txt)}
+async function load(){loading=true;loadErr=null;if(!mock)render();
+ const key=await keyGet();if(!key){loading=false;if(!mock)render();lockScreen();return}
+ let env=null,status=0;
+ try{const r=await fetch("data/current.json?t="+Date.now(),{cache:"no-store"});status=r.status;if(!r.ok)throw new Error("http "+r.status);env=await r.json();ls.set("mok:env",JSON.stringify(env))}
+ catch{const c=ls.get("mok:env");if(c){try{env=JSON.parse(c);loadErr="Offline: showing the last briefing saved on this device."}catch{}}if(!env)loadErr=status===404?"No briefing has been published yet.":"Couldn’t load your briefing. Check your connection and try Reload in Settings."}
+ if(env){try{const r=await openEnv(key,env);const bad=validRec(r);if(bad)throw new Error(bad);real=r;settings=r.settings||null}catch{loadErr="Couldn’t unlock this briefing. Lock MOK in Settings, then unlock it again with your passcode."}}
+ loading=false;if(!mock){rec=real;render()}
+ if(!mock&&rec&&ls.get("mok:seen")!==rec.run_id&&!B.open)openBrief(0)}
+function lockScreen(){$("lock").hidden=false;$("app").inert=true;setTimeout(()=>$("lk-code").focus(),50)}
+$("lk-form").addEventListener("submit",async e=>{e.preventDefault();const m=$("lk-msg"),btn=$("lk-go");const code=$("lk-code").value;if(code.replace(/[^A-Za-z0-9]/g,"").length<8){m.textContent="Enter the full passcode.";return}
+ btn.disabled=true;m.textContent="Unlocking…";try{const k=await unlockKey(code);await keyPut(k);$("lk-code").value="";m.textContent="";$("lock").hidden=true;$("app").inert=false;load()}catch{m.textContent="That passcode didn’t work. Check it and try again."}finally{btn.disabled=false}});
+
+function MOCK(){const n=new Date(),iso=n.toISOString(),k=ldate(n),ago=m=>new Date(+n-m*6e4).toISOString(),ahead=m=>new Date(+n+m*6e4).toISOString();const hist=(b,v)=>Array.from({length:30},(_,i)=>+(b*(1+Math.sin(i/4)*v+i*v/30)).toFixed(2));
+ return{schema:"mok.briefing.v1",run_id:iso+"-mock",run_key:k,generated_at_utc:iso,last_success_utc:iso,status:"partial",sections:{
+ email:{status:"ok",as_of:iso,source:"MOCK",error:null,items:[{from:"Sample Sender",subject:"Boiler service – reply by noon",received_london:ago(50),summary:"Engineer can attend Thursday morning and needs a reply by noon.",importance:"urgent",action_required:true,thread_id:""},{from:"security@examp1e-bank.co",subject:"Confirm your login",received_london:ago(90),summary:"Asks you to confirm a login through a link. Your verification code is 482913.",importance:"suspicious",action_required:false},{from:"Sample Ltd",subject:"Invoice ready",received_london:ago(200),summary:"December invoice is available to view.",importance:"important",action_required:false},{from:"Courier",subject:"Parcel at depot",received_london:ago(400),summary:"Delivery time to follow.",importance:"general",action_required:false}]},
+ calendar:{status:"ok",as_of:iso,source:"MOCK",error:null,items:[{title:"Sample all-day item",all_day:true,start_london:k+"T00:00:00Z",end_london:ldate(new Date(+n+864e5))+"T00:00:00Z",location:""},{title:"Sample meeting",all_day:false,start_london:ahead(60),end_london:ahead(120),location:"Sample room",conflict_with:[]},{title:"Sample overlap",all_day:false,start_london:ahead(90),end_london:ahead(150),location:"",conflict_with:[]},{title:"Sample next week",all_day:false,start_london:ahead(60*72),end_london:ahead(60*73),location:""}]},
+ news:{status:"ok",as_of:iso,source:"MOCK",error:null,items:[{headline:"Sample headline for layout only",summary:"One-sentence summary.",why_it_matters:"Explains the relevance.",source_name:"Example",source_url:"https://example.com",published_at:ago(120),kind:"developing",category:"uk"},{headline:"Sample markets story",summary:"Shares moved.",source_name:"Example",source_url:"https://example.com",published_at:ago(300),kind:"verified",category:"business"},{headline:"Sample AI story",summary:"A model launched.",source_name:"Example",source_url:"https://example.com",published_at:ago(500),kind:"opinion",category:"ai"}]},
+ markets:{status:"partial",as_of:iso,source:"MOCK",error:"Sample partial note.",quotes:[{symbol:"UKX",name:"FTSE 100",currency:"pts",price:8100.5,change_pct:0.42,price_time:ago(30),price_kind:"delayed",history:hist(8000,.01),history_source:"MOCK"},{symbol:"SPX",name:"S&P 500",currency:"pts",price:5200.1,change_pct:-0.8,price_time:ago(30),price_kind:"close"},{symbol:"N225",name:"Nikkei 225",currency:"pts",price:null,change_pct:null,price_time:"",price_kind:"unavailable"},{symbol:"LSE:XXXX",name:"Sample share",currency:"GBp",price:100,price_gbp:1,change_pct:0.5,price_time:ago(30),price_kind:"delayed"}]},
+ crypto:{status:"ok",as_of:iso,source:"MOCK",error:null,quotes:[{symbol:"BTC",currency:"USD",price:50000,price_gbp:39000,change_24h_pct:2.1,price_time:ago(10),price_kind:"delayed",history:hist(48000,.02),history_source:"MOCK"},{symbol:"ETH",currency:"USD",price:2000,price_gbp:1560,change_24h_pct:-1.2,price_time:ago(10),price_kind:"delayed"}]},
+ fx:{status:"ok",as_of:iso,source:"MOCK",error:null,rates:[{pair:"GBP/USD",rate:1.28,rate_date:k}]}},sources:[]}}
+
+/* ---------- start ---------- */
+(()=>{const k=(location.hash||"").slice(1);if(k==="markets-crypto"){st.mk="crypto";st.tab="markets"}else if(TABS.some(t=>t[0]===k))st.tab=k})();
+render(false);
+if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations?.().then(()=>{});
+load();
+}
+</script>
+</body>
+</html>
